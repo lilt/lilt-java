@@ -1,0 +1,131 @@
+name: Regenerate SDK
+
+# Fetches the public OpenAPI spec once a day; when it changed (or with force),
+# regenerates the client and opens or updates a PR from branch openapi-bindings.
+# A human reviews and merges that PR; merging it releases (publish.yml).
+
+on:
+  schedule:
+    - cron: '17 6 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Regenerate even if the spec is unchanged
+        type: boolean
+        default: false
+      bump:
+        description: Version bump level (auto reads the spec diff)
+        type: choice
+        options: [ auto, patch, minor, major ]
+        default: auto
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: regenerate
+  cancel-in-progress: false
+
+env:
+  SPEC_URL: https://support.lilt.com/api-reference/openapi-bundled.yaml
+  OASDIFF_IMAGE: tufin/oasdiff:v1.41.0
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the live spec
+        run: curl --fail --silent --show-error --location --retry 5 --retry-delay 10 --retry-all-errors --max-time 60 "$SPEC_URL" -o "$RUNNER_TEMP/new-spec.yaml"
+
+      # The old pipeline died silently when its URL started returning an HTML page.
+      - name: Validate the spec (YAML, openapi key, at least 40 paths)
+        run: scripts/validate-spec.sh "$RUNNER_TEMP/new-spec.yaml"
+
+      - name: Compare with the snapshot
+        id: compare
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          if cmp -s "$RUNNER_TEMP/new-spec.yaml" spec/openapi-bundled.yaml; then
+            echo "The spec is unchanged."
+            if [ "$FORCE" != "true" ]; then
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Compute the next version
+        id: version
+        if: steps.compare.outputs.run == 'true'
+        env:
+          BUMP: ${{ inputs.bump || 'auto' }}
+        run: |
+          current="$(perl -0ne 'print $1 if /<artifactId>lilt-java<\/artifactId>\s*<version>([^<]+)<\/version>/' pom.xml)"
+          next="$(scripts/next-version.sh spec/openapi-bundled.yaml "$RUNNER_TEMP/new-spec.yaml" "$current" "$BUMP" 2> "$RUNNER_TEMP/reason.txt")"
+          cat "$RUNNER_TEMP/reason.txt"
+          {
+            echo "current=$current"
+            echo "next=$next"
+            echo "reason=$(sed -n 's/^bump: //p' "$RUNNER_TEMP/reason.txt")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Write the PR body
+        if: steps.compare.outputs.run == 'true'
+        env:
+          CURRENT: ${{ steps.version.outputs.current }}
+          NEXT: ${{ steps.version.outputs.next }}
+          REASON: ${{ steps.version.outputs.reason }}
+        run: |
+          cp spec/openapi-bundled.yaml "$RUNNER_TEMP/old-spec.yaml"
+          {
+            echo "Regenerates the client from the public OpenAPI spec (\`$SPEC_URL\`)."
+            echo
+            echo "- Version: \`$CURRENT\` to \`$NEXT\`"
+            echo "- Bump level: $REASON"
+            echo
+            echo "Merging this PR releases \`$NEXT\` to Maven Central (\`publish.yml\`). Review the public-surface changes below first: removed or renamed API classes, methods and models break customers."
+            echo
+            echo "## API changelog (oasdiff)"
+            echo
+            docker run --rm -v "$RUNNER_TEMP:/specs:ro" "$OASDIFF_IMAGE" changelog -f markdown /specs/old-spec.yaml /specs/new-spec.yaml
+            echo
+            echo "---"
+            echo "Opened by the Regenerate SDK workflow. CI is started on this branch by the workflow, because a PR opened with the built-in token does not trigger \`pull_request\` workflows."
+          } > "$RUNNER_TEMP/pr-body.md"
+
+      # No build or test runs here: builds can rewrite source files (license
+      # headers) and that must not leak into the PR.
+      - name: Replace the snapshot and regenerate
+        if: steps.compare.outputs.run == 'true'
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          cp "$RUNNER_TEMP/new-spec.yaml" spec/openapi-bundled.yaml
+          scripts/regenerate.sh spec/openapi-bundled.yaml "$NEXT"
+
+      - name: Open or update the PR
+        id: cpr
+        if: steps.compare.outputs.run == 'true'
+        uses: peter-evans/create-pull-request@67ccf781d68cd99b580ae25a5c18a1cc84ffff1f # v7.0.6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: openapi-bindings
+          base: master
+          commit-message: "feat: regenerate API bindings for ${{ steps.version.outputs.next }}"
+          title: "OpenAPI: regenerate API bindings (${{ steps.version.outputs.next }})"
+          body-path: ${{ runner.temp }}/pr-body.md
+
+      # A PR created with GITHUB_TOKEN does not trigger pull_request workflows.
+      - name: Start CI on the branch
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref openapi-bindings

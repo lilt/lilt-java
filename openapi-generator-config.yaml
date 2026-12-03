@@ -1,0 +1,24 @@
+# Generator options for scripts/regenerate.sh. Run with the generator version
+# recorded in .openapi-generator/VERSION (openapitools/openapi-generator-cli).
+# Taken from the deleted .github/workflows/openapi.yml. Paths are inside the
+# container, where scripts/regenerate.sh mounts the repo at /local.
+generatorName: java
+templateDir: /local/templates
+library: okhttp-gson
+inputSpec: /local/spec/openapi-bundled.yaml
+outputDir: /local
+skipValidateSpec: true
+apiPackage: com.lilt.client.api
+modelPackage: com.lilt.client.model
+additionalProperties:
+  groupId: com.lilt.client
+  artifactId: lilt-java
+  artifactUrl: https://github.com/lilt/lilt-java
+  developerName: Nicholas Chiu
+  developerEmail: nicholas.chiu@lilt.com
+  developerOrganization: Lilt
+  developerOrganizationUrl: https://lilt.com
+  licenseName: Lilt Client Library License
+  licenseUrl: license.md
+  hideGenerationTimestamp: true
+  # artifactVersion is appended by scripts/regenerate.sh.

@@ -32,3 +32,7 @@ build.sbt
 settings.gradle
 gradle/**
 src/test/**
+
+# Hand-maintained: Maven publishing, signing and license config. Only the
+# version is bumped, by scripts/regenerate.sh.
+pom.xml

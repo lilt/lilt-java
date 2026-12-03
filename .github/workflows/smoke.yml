@@ -1,18 +1,22 @@
-name: JUnit Tests
+name: Smoke (live staging)
+
+# Runs the live suites against the staging API. They depend on staging's state,
+# so they are never a PR gate: nightly and on demand only. The PR gate is ci.yml.
 
 env:
   API_HOST: ${{ vars.API_HOST }}
   API_KEY: ${{ secrets.API_KEY }}
 
 on:
-  push:
-    branches: [ master, openapi-bindings ]
-  pull_request:
-    branches: [ master, openapi-bindings ]
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-
+  smoke:
     runs-on: ubuntu-latest
 
     steps:
@@ -25,21 +29,17 @@ jobs:
           java-version: '11'
           distribution: 'temurin'
 
-      - name: Set up Maven
-        uses: stCarolas/setup-maven@v5
-        with:
-          maven-version: 3.8.1
-
       - name: Configure Datadog Test Visibility
-        uses: datadog/test-visibility-github-action@v2
+        uses: datadog/test-visibility-github-action@4e7afb05b464fd349275e41e65a7f4de83e7f46b # v2.10.0
         with:
           languages: java
           service: lilt-java
           api_key: ${{ secrets.DD_API_KEY }}
           site: us5.datadoghq.com
 
-      - name: Build
-        run: mvn --batch-mode package
+      # -Plive selects the live suites (see pom.xml); the default build skips them.
+      - name: Run live suites
+        run: mvn --batch-mode -Plive package
         env:
           DD_ENV: staging-tests
           DD_CIVISIBILITY_AGENTLESS_ENABLED: true

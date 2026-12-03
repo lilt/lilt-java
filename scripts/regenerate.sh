@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Regenerate the client in place from an OpenAPI spec.
+#
+# Usage: scripts/regenerate.sh <spec-file> <new-version>
+#   <new-version> is the Maven version with its "v" prefix (for example v3.1.0).
+#
+# Uses the generator version in .openapi-generator/VERSION, through the pinned
+# Docker image, with the options in openapi-generator-config.yaml. Hand-
+# maintained files are listed in .openapi-generator-ignore (see AGENTS.md).
+set -euo pipefail
+
+if [ $# -ne 2 ]; then
+  echo "usage: $0 <spec-file> <new-version>" >&2
+  exit 2
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+spec="$1"
+version="$2"
+if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "version must look like v1.2.3, got: $version" >&2
+  exit 2
+fi
+[ -f "$spec" ] || { echo "spec not found: $spec" >&2; exit 2; }
+
+generator_version="$(tr -d '[:space:]' < .openapi-generator/VERSION)"
+image="openapitools/openapi-generator-cli:v${generator_version}"
+
+# The generator always reads the snapshot at spec/openapi-bundled.yaml.
+src_abs="$(cd "$(dirname "$spec")" && pwd)/$(basename "$spec")"
+if [ "$src_abs" != "$root/spec/openapi-bundled.yaml" ]; then
+  mkdir -p spec
+  cp "$spec" spec/openapi-bundled.yaml
+fi
+
+config="$(mktemp "${TMPDIR:-/tmp}/lilt-java-gen.XXXXXX")"
+trap 'rm -f "$config"' EXIT
+{
+  cat openapi-generator-config.yaml
+  echo "  artifactVersion: ${version}"
+} > "$config"
+
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  -v "$root:/local" \
+  -v "$config:/gen/config.yaml:ro" \
+  "$image" generate -c /gen/config.yaml
+
+# pom.xml is hand-maintained (signing and publishing plugins) and is in
+# .openapi-generator-ignore. Only its project version is bumped here.
+perl -0pi -e "s{(<artifactId>lilt-java</artifactId>\\s*<version>)[^<]+(</version>)}{\${1}${version}\${2}}" pom.xml
