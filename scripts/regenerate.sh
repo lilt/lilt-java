@@ -35,10 +35,15 @@ if [ "$src_abs" != "$root/spec/openapi-bundled.yaml" ]; then
   cp "$spec" spec/openapi-bundled.yaml
 fi
 
+# Rewrite the few spec constructs generator 5.0.1 cannot handle (see
+# scripts/prepare-spec.py). The generator reads the prepared copy, not the snapshot.
+prepared="spec/.prepared-openapi.yaml"
 config="$(mktemp "${TMPDIR:-/tmp}/lilt-java-gen.XXXXXX")"
-trap 'rm -f "$config"' EXIT
+trap 'rm -f "$config" "$root/$prepared"' EXIT
+scripts/prepare-spec.sh spec/openapi-bundled.yaml "$prepared"
+
 {
-  cat openapi-generator-config.yaml
+  sed "s#^inputSpec: .*#inputSpec: /local/${prepared}#" openapi-generator-config.yaml
   echo "  artifactVersion: ${version}"
 } > "$config"
 
