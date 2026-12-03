@@ -27,7 +27,6 @@ import static org.junit.Assert.fail;
 import com.lilt.client.ApiClient;
 import com.lilt.client.ApiException;
 import com.lilt.client.api.DocumentsApi;
-import com.lilt.client.api.FilesApi;
 import com.lilt.client.api.JobsApi;
 import com.lilt.client.api.LanguagesApi;
 import com.lilt.client.api.MemoriesApi;
@@ -108,12 +107,11 @@ public class ApiContractTest extends ContractTestBase {
             .uploadDocument("contract.txt", 1, file, null, null, null, null, null));
   }
 
-  // File upload, ApiKeyAuth.
+  // GET by id, ApiKeyAuth.
   @Test
-  public void uploadFile() throws Exception {
-    File file = tempFile();
-    assertNotNull(
-        new FilesApi(apiKeyClient()).uploadFile("contract.txt", file, null, null, 1, null, null));
+  public void getMemory() throws Exception {
+    List<Memory> memories = new MemoriesApi(apiKeyClient()).getMemory(1);
+    assertNotNull(memories);
   }
 
   // DELETE, BasicAuth.
