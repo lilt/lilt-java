@@ -34,6 +34,16 @@ regeneration instead of being hand-edited into generated files):
   operation. `src/test/java/com/lilt/client/auth/ApiKeyAuthTest.java` guards it.
 - The "use your API key as username and password" wording in the README and docs examples.
 
+- Spec constructs generator 5.0.1 cannot compile (`anyOf` or `oneOf` with inline members) are
+  rewritten by `scripts/prepare-spec.py` before generation. The snapshot is not modified.
+
+Regeneration never deletes files. Classes and models that left the public spec stay in
+the tree (still compiling) until someone decides to remove them by hand.
+
+The live suites (`src/test/java/com/lilt/test*`) are hand-written against the generated
+API. The default build does not compile them (`-Plive` does), so a regeneration that
+changes a signature does not break the offline gate; update them separately.
+
 If a generated file needs a permanent change, change the template (or the spec),
 not the output.
 
