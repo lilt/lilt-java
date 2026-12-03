@@ -76,6 +76,16 @@
                         <arg>-Xlint:all</arg>
                         <arg>-J-Xss4m</arg><!-- Compiling the generated JSON.java file may require larger stack size. -->
                     </compilerArgs>
+                    <!-- The live suites are not compiled in the default build: they are hand-written
+                         against the generated API, so a regeneration that changes a signature must not
+                         break the offline gate. The live profile compiles and runs them. -->
+                    <testExcludes>
+                        <testExclude>**/testCreateContent/**</testExclude>
+                        <testExclude>**/testDataSource/**</testExclude>
+                        <testExclude>**/testInstantTranslate/**</testExclude>
+                        <testExclude>**/testVerifiedTranslate/**</testExclude>
+                        <testExclude>**/testRunner.java</testExclude>
+                    </testExcludes>
                 </configuration>
             </plugin>
             <plugin>
@@ -263,6 +273,15 @@
             <id>live</id>
             <build>
                 <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <testExcludes combine.self="override">
+                                <testExclude>**/never-matches/**</testExclude>
+                            </testExcludes>
+                        </configuration>
+                    </plugin>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
