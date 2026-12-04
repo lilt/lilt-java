@@ -1,0 +1,57 @@
+name: CI
+
+# The PR gate. Offline only: build, unit tests, and contract tests against a
+# Prism mock server built from spec/openapi-bundled.yaml. No secrets, no network
+# beyond localhost. The live staging suites run from smoke.yml.
+
+on:
+  pull_request:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 1.11
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Set up Node (for Prism)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Prism has to be running before Maven: the contract tests call it on localhost:4010.
+      - name: Start Prism mock server
+        run: |
+          npx --yes @stoplight/prism-cli@5.14.2 mock spec/openapi-bundled.yaml -p 4010 > prism.log 2>&1 &
+          for _ in $(seq 1 60); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' -u k:k http://localhost:4010/v2/languages || true)"
+            if [ "$code" = "200" ]; then echo "Prism is up"; exit 0; fi
+            sleep 1
+          done
+          echo "Prism did not start"; cat prism.log; exit 1
+
+      - name: Build, unit tests and contract tests
+        run: mvn --batch-mode package
+
+      - name: Prism log
+        if: failure()
+        run: cat prism.log

@@ -1,24 +1,82 @@
 name: Publish Package to Maven Central Repository
 
+# Release on merge: a push to master publishes the version in pom.xml if git
+# tag v<version> does not exist yet, then tags and releases that commit.
+# Publish runs first, so a failed publish can be re-run (no tag exists yet).
+# Pushing a v* tag by hand also publishes (unless Maven Central already has it).
+
 env:
-  API_HOST: ${{ vars.API_HOST }}
-  API_KEY: ${{ secrets.API_KEY }}
   MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
   MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
   MAVEN_USERNAME: ${{ secrets.NEXUS_USERNAME }}
   MAVEN_CENTRAL_TOKEN: ${{ secrets.NEXUS_PASSWORD }}
 
-on: 
-  repository_dispatch:
-    types: [API-DocumentationV3-Publish]
+on:
   push:
+    branches: [ master ]
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
+  check:
+    name: Read version and check for an existing release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.decide.outputs.publish }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read the version from pom.xml
+        id: version
+        run: |
+          version="$(perl -0ne 'print $1 if /<artifactId>lilt-java<\/artifactId>\s*<version>([^<]+)<\/version>/' pom.xml)"
+          if [ -z "$version" ]; then echo "could not read the version from pom.xml"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # The Maven version already carries the "v" prefix (for example v3.0.2).
+          echo "tag=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Decide whether to publish
+        id: decide
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          publish=true
+          if [ "$REF_TYPE" = "tag" ]; then
+            # A manual tag push: it must match pom.xml, and publishes unless Maven Central has it.
+            if [ "$REF_NAME" != "$TAG" ]; then
+              echo "::error::Tag $REF_NAME does not match the pom.xml version $TAG"; exit 1
+            fi
+            code="$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/com/lilt/client/lilt-java/$TAG/lilt-java-$TAG.pom" || true)"
+            if [ "$code" = "200" ]; then echo "$TAG is already on Maven Central."; publish=false; fi
+          else
+            if [ "$REF_NAME" != "master" ]; then
+              echo "Releases are only made from master (this is $REF_NAME)."; publish=false
+            elif git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+              echo "Tag $TAG already exists: nothing to release."; publish=false
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
   build-and-publish:
-    name: >-
-      Build and Publish
+    name: Build and Publish
+    needs: check
+    if: needs.check.outputs.publish == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -34,31 +92,34 @@ jobs:
           server-username: MAVEN_USERNAME
           server-password: MAVEN_CENTRAL_TOKEN
 
-      - name: Build
-        run: mvn -B package --file pom.xml
+      # The live suites call the staging API and fail on staging's state, which
+      # blocked every release. Releases run the offline unit tests only; the PR
+      # gate (ci.yml) already ran the contract tests, and smoke.yml runs the live suites.
+      - name: Build and run offline unit tests
+        run: mvn -B package --file pom.xml -Dtest='ApiKeyAuthTest'
 
       - name: Prepare Maven environnement for deployment to Sonatype
         run: export MAVEN_OPTS="--add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.text=ALL-UNNAMED --add-opens=java.desktop/java.awt.font=ALL-UNNAMED"
 
       - name: Publish
-        run: mvn clean deploy
+        run: mvn -B clean deploy -DskipTests
 
   github-release:
-    name: >-
-      Upload to Github Release
-    needs:
-    - build-and-publish
+    name: Tag and create the GitHub Release
+    needs: [check, build-and-publish]
     runs-on: ubuntu-latest
 
     permissions:
       contents: write
 
     steps:
-    - name: Create GitHub Release
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-      run: >-
-        gh release create
-        '${{ github.ref_name }}'
-        --repo '${{ github.repository }}'
-        --notes ""
+      - name: Create the tag and GitHub Release at this commit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
