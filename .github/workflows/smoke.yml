@@ -30,7 +30,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Configure Datadog Test Visibility
-        uses: datadog/test-visibility-github-action@4e7afb05b464fd349275e41e65a7f4de83e7f46b # v2.10.0
+        uses: datadog/test-visibility-github-action@84bb43cbbe2f35bfbb4e696d0c77344ea8623793 # v3.6.0
         with:
           languages: java
           service: lilt-java
