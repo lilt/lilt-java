@@ -66,7 +66,7 @@ Add this dependency to your project's POM:
 <dependency>
   <groupId>com.lilt.client</groupId>
   <artifactId>lilt-java</artifactId>
-  <version>v4.0.0</version>
+  <version>4.0.0</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -76,7 +76,7 @@ Add this dependency to your project's POM:
 Add this dependency to your project's build file:
 
 ```groovy
-compile "com.lilt.client:lilt-java:v4.0.0"
+compile "com.lilt.client:lilt-java:4.0.0"
 ```
 
 ### Others
@@ -89,7 +89,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-* `target/lilt-java-v4.0.0.jar`
+* `target/lilt-java-4.0.0.jar`
 * `target/lib/*.jar`
 
 ## Getting Started
