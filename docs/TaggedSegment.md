@@ -2,7 +2,6 @@
 
 # TaggedSegment
 
-A source string with tags automatically projected from source to target.
 ## Properties
 
 Name | Type | Description | Notes

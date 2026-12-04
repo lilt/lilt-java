@@ -1,24 +1,24 @@
 # SegmentsApi
 
-All URIs are relative to *https://lilt.com/2*
+All URIs are relative to *https://api.lilt.com*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**createSegment**](SegmentsApi.md#createSegment) | **POST** /segments | Create a Segment
-[**deleteSegment**](SegmentsApi.md#deleteSegment) | **DELETE** /segments | Delete a Segment
-[**getSegment**](SegmentsApi.md#getSegment) | **GET** /segments | Retrieve a Segment
-[**tagSegment**](SegmentsApi.md#tagSegment) | **GET** /segments/tag | Tag a Segment
-[**unlockSegments**](SegmentsApi.md#unlockSegments) | **POST** /segments/review/unlock | Unaccept and unlock segments
-[**updateSegment**](SegmentsApi.md#updateSegment) | **PUT** /segments | Update a Segment
+[**createSegment**](SegmentsApi.md#createSegment) | **POST** /v2/segments | Create a Segment
+[**deleteSegment**](SegmentsApi.md#deleteSegment) | **DELETE** /v2/segments | Delete a Segment
+[**getSegment**](SegmentsApi.md#getSegment) | **GET** /v2/segments | Retrieve a Segment
+[**tagSegment**](SegmentsApi.md#tagSegment) | **GET** /v2/segments/tag | Tag a Segment
+[**unlockSegments**](SegmentsApi.md#unlockSegments) | **POST** /v2/segments/review/unlock | Unaccept and unlock segments
+[**updateSegment**](SegmentsApi.md#updateSegment) | **PUT** /v2/segments | Update a Segment
 
 
 <a name="createSegment"></a>
 # **createSegment**
-> Segment createSegment(body)
+> Segment createSegment(segmentCreateParameters)
 
 Create a Segment
 
-Create a Segment and add it to a Memory. A Segment is a source/target pair that is used to train the machine translation system and populate the translation memory. This is not intended to be used on documents and will throw an error.  The maximum source length is 5,000 characters.  
+Create a Segment and add it to a Memory or a Document. A Segment is a source/target pair that is used to train the machine translation system and populate the translation memory.  The maximum source length is 5,000 characters.  
 
 ### Example
 ```java
@@ -33,7 +33,7 @@ import com.lilt.client.api.SegmentsApi;
 public class Example {
   public static void main(String[] args) {
     ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("https://lilt.com/2");
+    defaultClient.setBasePath("https://api.lilt.com");
     
     // Configure HTTP basic authorization: BasicAuth
     // Use your REST API key as both username and password.
@@ -42,9 +42,9 @@ public class Example {
     BasicAuth.setPassword("YOUR API KEY");
 
     SegmentsApi apiInstance = new SegmentsApi(defaultClient);
-    SegmentCreateParameters body = new SegmentCreateParameters(); // SegmentCreateParameters | 
+    SegmentCreateParameters segmentCreateParameters = new SegmentCreateParameters(); // SegmentCreateParameters | 
     try {
-      Segment result = apiInstance.createSegment(body);
+      Segment result = apiInstance.createSegment(segmentCreateParameters);
       System.out.println(result);
     } catch (ApiException e) {
       System.err.println("Exception when calling SegmentsApi#createSegment");
@@ -61,7 +61,7 @@ public class Example {
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **body** | [**SegmentCreateParameters**](SegmentCreateParameters.md)|  |
+ **segmentCreateParameters** | [**SegmentCreateParameters**](SegmentCreateParameters.md)|  |
 
 ### Return type
 
@@ -103,7 +103,7 @@ import com.lilt.client.api.SegmentsApi;
 public class Example {
   public static void main(String[] args) {
     ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("https://lilt.com/2");
+    defaultClient.setBasePath("https://api.lilt.com");
     
     // Configure HTTP basic authorization: BasicAuth
     // Use your REST API key as both username and password.
@@ -154,7 +154,7 @@ Name | Type | Description  | Notes
 
 <a name="getSegment"></a>
 # **getSegment**
-> SegmentWithComments getSegment(id, includeComments)
+> Segment getSegment(id, includeComments)
 
 Retrieve a Segment
 
@@ -173,7 +173,7 @@ import com.lilt.client.api.SegmentsApi;
 public class Example {
   public static void main(String[] args) {
     ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("https://lilt.com/2");
+    defaultClient.setBasePath("https://api.lilt.com");
     
     // Configure HTTP basic authorization: BasicAuth
     // Use your REST API key as both username and password.
@@ -185,7 +185,7 @@ public class Example {
     Integer id = 56; // Integer | A unique Segment identifier.
     Boolean includeComments = false; // Boolean | Include comments in the response.
     try {
-      SegmentWithComments result = apiInstance.getSegment(id, includeComments);
+      Segment result = apiInstance.getSegment(id, includeComments);
       System.out.println(result);
     } catch (ApiException e) {
       System.err.println("Exception when calling SegmentsApi#getSegment");
@@ -207,7 +207,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**SegmentWithComments**](SegmentWithComments.md)
+[**Segment**](Segment.md)
 
 ### Authorization
 
@@ -245,7 +245,7 @@ import com.lilt.client.api.SegmentsApi;
 public class Example {
   public static void main(String[] args) {
     ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("https://lilt.com/2");
+    defaultClient.setBasePath("https://api.lilt.com");
     
     // Configure HTTP basic authorization: BasicAuth
     // Use your REST API key as both username and password.
@@ -300,7 +300,7 @@ Name | Type | Description  | Notes
 
 <a name="unlockSegments"></a>
 # **unlockSegments**
-> List&lt;BigDecimal&gt; unlockSegments(body)
+> List&lt;BigDecimal&gt; unlockSegments(segmentDoneResponse)
 
 Unaccept and unlock segments
 
@@ -319,7 +319,7 @@ import com.lilt.client.api.SegmentsApi;
 public class Example {
   public static void main(String[] args) {
     ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("https://lilt.com/2");
+    defaultClient.setBasePath("https://api.lilt.com");
     
     // Configure HTTP basic authorization: BasicAuth
     // Use your REST API key as both username and password.
@@ -328,9 +328,9 @@ public class Example {
     BasicAuth.setPassword("YOUR API KEY");
 
     SegmentsApi apiInstance = new SegmentsApi(defaultClient);
-    SegmentDoneResponse body = new SegmentDoneResponse(); // SegmentDoneResponse | 
+    SegmentDoneResponse segmentDoneResponse = new SegmentDoneResponse(); // SegmentDoneResponse | 
     try {
-      List<BigDecimal> result = apiInstance.unlockSegments(body);
+      List<BigDecimal> result = apiInstance.unlockSegments(segmentDoneResponse);
       System.out.println(result);
     } catch (ApiException e) {
       System.err.println("Exception when calling SegmentsApi#unlockSegments");
@@ -347,7 +347,7 @@ public class Example {
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **body** | [**SegmentDoneResponse**](SegmentDoneResponse.md)|  |
+ **segmentDoneResponse** | [**SegmentDoneResponse**](SegmentDoneResponse.md)|  |
 
 ### Return type
 
@@ -369,7 +369,7 @@ Name | Type | Description  | Notes
 
 <a name="updateSegment"></a>
 # **updateSegment**
-> Segment updateSegment(body)
+> Segment updateSegment(segmentUpdateParameters)
 
 Update a Segment
 
@@ -388,7 +388,7 @@ import com.lilt.client.api.SegmentsApi;
 public class Example {
   public static void main(String[] args) {
     ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("https://lilt.com/2");
+    defaultClient.setBasePath("https://api.lilt.com");
     
     // Configure HTTP basic authorization: BasicAuth
     // Use your REST API key as both username and password.
@@ -397,9 +397,9 @@ public class Example {
     BasicAuth.setPassword("YOUR API KEY");
 
     SegmentsApi apiInstance = new SegmentsApi(defaultClient);
-    SegmentUpdateParameters body = new SegmentUpdateParameters(); // SegmentUpdateParameters | 
+    SegmentUpdateParameters segmentUpdateParameters = new SegmentUpdateParameters(); // SegmentUpdateParameters | 
     try {
-      Segment result = apiInstance.updateSegment(body);
+      Segment result = apiInstance.updateSegment(segmentUpdateParameters);
       System.out.println(result);
     } catch (ApiException e) {
       System.err.println("Exception when calling SegmentsApi#updateSegment");
@@ -416,7 +416,7 @@ public class Example {
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **body** | [**SegmentUpdateParameters**](SegmentUpdateParameters.md)|  |
+ **segmentUpdateParameters** | [**SegmentUpdateParameters**](SegmentUpdateParameters.md)|  |
 
 ### Return type
 

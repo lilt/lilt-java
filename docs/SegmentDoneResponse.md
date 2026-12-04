@@ -6,7 +6,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**documentIds** | **List&lt;BigDecimal&gt;** | array of segment ids | 
+**segmentIds** | **List&lt;BigDecimal&gt;** | array of segment ids | 
 
 
 

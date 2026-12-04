@@ -46,13 +46,15 @@ jobs:
           version="$(perl -0ne 'print $1 if /<artifactId>lilt-java<\/artifactId>\s*<version>([^<]+)<\/version>/' pom.xml)"
           if [ -z "$version" ]; then echo "could not read the version from pom.xml"; exit 1; fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          # The Maven version already carries the "v" prefix (for example v3.0.2).
-          echo "tag=$version" >> "$GITHUB_OUTPUT"
+          # Up to v3.0.2 the Maven version carried the "v" prefix; from 4.0.0 it does not.
+          # The git tag always has it (v4.0.0), so the tag trigger below still matches.
+          echo "tag=v${version#v}" >> "$GITHUB_OUTPUT"
 
       - name: Decide whether to publish
         id: decide
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
@@ -62,8 +64,8 @@ jobs:
             if [ "$REF_NAME" != "$TAG" ]; then
               echo "::error::Tag $REF_NAME does not match the pom.xml version $TAG"; exit 1
             fi
-            code="$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/com/lilt/client/lilt-java/$TAG/lilt-java-$TAG.pom" || true)"
-            if [ "$code" = "200" ]; then echo "$TAG is already on Maven Central."; publish=false; fi
+            code="$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/com/lilt/client/lilt-java/$VERSION/lilt-java-$VERSION.pom" || true)"
+            if [ "$code" = "200" ]; then echo "$VERSION is already on Maven Central."; publish=false; fi
           else
             if [ "$REF_NAME" != "master" ]; then
               echo "Releases are only made from master (this is $REF_NAME)."; publish=false
