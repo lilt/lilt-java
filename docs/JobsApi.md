@@ -11,7 +11,7 @@ Method | HTTP request | Description
 [**downloadJob**](JobsApi.md#downloadJob) | **GET** /v2/jobs/{jobId}/download | Download a Job
 [**exportJob**](JobsApi.md#exportJob) | **GET** /v2/jobs/{jobId}/export | Export a Job
 [**getJob**](JobsApi.md#getJob) | **GET** /v2/jobs/{jobId} | Retrieve a Job
-[**getJobLeverageStats**](JobsApi.md#getJobLeverageStats) | **POST** /v2/jobs/{jobId}/stats | Retrieve Job Leverage Stats
+[**getJobLeverageStats**](JobsApi.md#getJobLeverageStats) | **GET** /v2/jobs/{jobId}/stats | Retrieve Job Leverage Stats
 [**reactivateJob**](JobsApi.md#reactivateJob) | **POST** /v2/jobs/{jobId}/reactivate | Reactivate a Job
 [**retrieveAllJobs**](JobsApi.md#retrieveAllJobs) | **GET** /v2/jobs | Retrieve all Jobs
 [**unarchiveJob**](JobsApi.md#unarchiveJob) | **POST** /v2/jobs/{jobId}/unarchive | Unarchive a Job
@@ -522,7 +522,7 @@ Name | Type | Description  | Notes
 
 Retrieve Job Leverage Stats
 
-Get the TM leverage stats for the job (new/exact/fuzzy matches).  Example CURL command:  &#x60;&#x60;&#x60;bash curl -X POST &#39;https://api.lilt.com/v2/jobs/{id}/stats?key&#x3D;API_KEY&#39; &#x60;&#x60;&#x60;
+Get the TM leverage stats for the job (new/exact/fuzzy matches).  Example CURL command:  &#x60;&#x60;&#x60;bash curl -X GET &#39;https://api.lilt.com/v2/jobs/{id}/stats?key&#x3D;API_KEY&#39; &#x60;&#x60;&#x60;
 
 ### Example
 ```java

@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **trgLocale** | **String** | A locale identifier, supported for target language. |  [optional]
 **dueDate** | **String** | An ISO date. |  [optional]
 **memoryId** | **Integer** | A unique number identifying the associated Memory. | 
-**externalModelId** | **Integer** | A unique identifier for working with a third party model in the Lilt Platform |  [optional]
+**externalModelId** | **Integer** | An optional parameter to specify a third-party model ID to use for translation. This allows you to use external MT providers instead of Lilt&#39;s built-in MT system. |  [optional]
 **pretranslate** | **Boolean** | Attribute translation authorship of exact matches to the creator of the document being pretranslated. |  [optional]
 **autoAccept** | **Boolean** | Accept and lock exact matches. |  [optional]
 **caseSensitive** | **Boolean** | Use case sensitive translation memory matching. |  [optional]

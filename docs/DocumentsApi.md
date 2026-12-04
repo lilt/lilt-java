@@ -5,6 +5,7 @@ All URIs are relative to *https://api.lilt.com*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**downloadDocument**](DocumentsApi.md#downloadDocument) | **GET** /v2/documents/files | Download a Document
+[**pretranslateDocuments**](DocumentsApi.md#pretranslateDocuments) | **POST** /v2/documents/pretranslate | Pretranslate Documents
 [**uploadDocument**](DocumentsApi.md#uploadDocument) | **POST** /v2/documents/files | Upload a File
 
 
@@ -82,13 +83,93 @@ Name | Type | Description  | Notes
 **502** | File in pretranslation. |  -  |
 **0** | Unexpected error |  -  |
 
+<a name="pretranslateDocuments"></a>
+# **pretranslateDocuments**
+> PretranslateDocumentsResponse pretranslateDocuments(body, autoAccept, caseSensitive, attributeToCreator, mode)
+
+Pretranslate Documents
+
+Pretranslate one or more Documents using translation memory (TM) and, optionally, machine translation (MT). Only documents that are not currently importing/exporting and are not already pretranslating will be pretranslated; the response always reflects the current state of every requested Document id, whether or not it was eligible.  This is an asynchronous operation. The endpoint returns immediately with a &#x60;202&#x60; response once pretranslation has been queued; poll the Document resource (or the &#x60;is_pretranslating&#x60; / &#x60;status.pretranslation&#x60; fields it returns) to see when pretranslation has finished.  This endpoint is subject to a per-organization rate limit. See the [API Rate Limits guide](/developers/guides/rate-limits) for details on how to read &#x60;429&#x60; responses and batch requests efficiently by passing multiple document ids in a single call.  Example CURL: &#x60;&#x60;&#x60;bash curl -X POST &#39;https://api.lilt.com/v2/documents/pretranslate?key&#x3D;API_KEY&#39; \\ --header &#39;Content-Type: application/json&#39; \\ --data-raw &#39;{\&quot;id\&quot;: [274, 275], \&quot;mode\&quot;: \&quot;TM+MT\&quot;, \&quot;auto_accept\&quot;: true}&#39; &#x60;&#x60;&#x60;  
+
+### Example
+```java
+// Import classes:
+import com.lilt.client.ApiClient;
+import com.lilt.client.ApiException;
+import com.lilt.client.Configuration;
+import com.lilt.client.auth.*;
+import com.lilt.client.models.*;
+import com.lilt.client.api.DocumentsApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("https://api.lilt.com");
+    
+    // Configure HTTP basic authorization: BasicAuth
+    // Use your REST API key as both username and password.
+    HttpBasicAuth BasicAuth = (HttpBasicAuth) defaultClient.getAuthentication("BasicAuth");
+    BasicAuth.setUsername("YOUR API KEY");
+    BasicAuth.setPassword("YOUR API KEY");
+
+    DocumentsApi apiInstance = new DocumentsApi(defaultClient);
+    PretranslateDocumentsBody body = new PretranslateDocumentsBody(); // PretranslateDocumentsBody | 
+    Boolean autoAccept = true; // Boolean | Auto-accept segments with 100% translation memory matches. Can also be passed in the request body. Defaults to your organization's `Accept and lock exact matches` setting.
+    Boolean caseSensitive = true; // Boolean | Use case-sensitive translation memory matching. Can also be passed in the request body. Defaults to your organization's `Use case sensitive translation memory matching` setting.
+    Boolean attributeToCreator = true; // Boolean | Attribute translation authorship of exact matches to the author of the document. Can also be passed in the request body. Defaults to your organization's `Translation authorship` setting.
+    String mode = "TM"; // String | Pretranslation mode. Can also be passed in the request body. Defaults to `TM`.
+    try {
+      PretranslateDocumentsResponse result = apiInstance.pretranslateDocuments(body, autoAccept, caseSensitive, attributeToCreator, mode);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling DocumentsApi#pretranslateDocuments");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**PretranslateDocumentsBody**](PretranslateDocumentsBody.md)|  |
+ **autoAccept** | **Boolean**| Auto-accept segments with 100% translation memory matches. Can also be passed in the request body. Defaults to your organization&#39;s &#x60;Accept and lock exact matches&#x60; setting. | [optional]
+ **caseSensitive** | **Boolean**| Use case-sensitive translation memory matching. Can also be passed in the request body. Defaults to your organization&#39;s &#x60;Use case sensitive translation memory matching&#x60; setting. | [optional]
+ **attributeToCreator** | **Boolean**| Attribute translation authorship of exact matches to the author of the document. Can also be passed in the request body. Defaults to your organization&#39;s &#x60;Translation authorship&#x60; setting. | [optional]
+ **mode** | **String**| Pretranslation mode. Can also be passed in the request body. Defaults to &#x60;TM&#x60;. | [optional] [default to TM] [enum: TM, TM+MT]
+
+### Return type
+
+[**PretranslateDocumentsResponse**](PretranslateDocumentsResponse.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth), [BasicAuth](../README.md#BasicAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/octet-stream, text/plain
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**202** | Pretranslation has been queued. Returns the current state of every requested Document. |  -  |
+**401** | Unauthorized |  -  |
+**429** | Rate limit exceeded. See the [API Rate Limits guide](/developers/guides/rate-limits) for details. |  -  |
+**0** | Unexpected error |  -  |
+
 <a name="uploadDocument"></a>
 # **uploadDocument**
 > DocumentWithSegments uploadDocument(name, projectId, body, pretranslate, autoAccept, caseSensitive, matchAttribution, configId)
 
 Upload a File
 
-Create a Document from a file in any of the formats [documented in our knowledge base](https://support.lilt.com/hc/en-us/articles/360020816253-File-Formats). Request parameters should be passed as JSON object with the header field &#x60;LILT-API&#x60;.  File names in the header can only contain [US-ASCII characters](https://en.wikipedia.org/wiki/ASCII). File names with characters outside of US-ASCII should be [URI encoded](https://en.wikipedia.org/wiki/Percent-encoding) or transliterated to US-ASCII strings.  Example CURL command: &#x60;&#x60;&#x60;bash   curl -X POST https://api.lilt.com/v2/documents/files?key&#x3D;API_KEY \\   --header \&quot;LILT-API: {\\\&quot;name\\\&quot;: \\\&quot;introduction.xliff\\\&quot;,\\\&quot;pretranslate\\\&quot;: \\\&quot;tm+mt\\\&quot;,\\\&quot;project_id\\\&quot;: 9}\&quot; \\   --header \&quot;Content-Type: application/octet-stream\&quot; \\   --data-binary @Introduction.xliff &#x60;&#x60;&#x60;  
+Create a Document from a file in any of the formats [documented in our knowledge base](/kb/supported-file-formats). Request parameters should be passed as JSON object with the header field &#x60;LILT-API&#x60;.  File names in the header can only contain [US-ASCII characters](https://en.wikipedia.org/wiki/ASCII). File names with characters outside of US-ASCII should be [URI encoded](https://en.wikipedia.org/wiki/Percent-encoding) or transliterated to US-ASCII strings.  Example CURL command: &#x60;&#x60;&#x60;bash   curl -X POST https://api.lilt.com/v2/documents/files?key&#x3D;API_KEY \\   --header \&quot;LILT-API: {\\\&quot;name\\\&quot;: \\\&quot;introduction.xliff\\\&quot;,\\\&quot;pretranslate\\\&quot;: \\\&quot;tm+mt\\\&quot;,\\\&quot;project_id\\\&quot;: 9}\&quot; \\   --header \&quot;Content-Type: application/octet-stream\&quot; \\   --data-binary @Introduction.xliff &#x60;&#x60;&#x60;  
 
 ### Example
 ```java

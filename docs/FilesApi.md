@@ -86,11 +86,11 @@ null (empty response body)
 
 <a name="deleteFile"></a>
 # **deleteFile**
-> FileDeleteResponse deleteFile(id)
+> deleteFile(id)
 
 Delete a File
 
-Delete a File.  Example CURL command: &#x60;&#x60;&#x60;bash   curl -X DELETE https://api.lilt.com/v2/files?key&#x3D;API_KEY&amp;id&#x3D;123  &#x60;&#x60;&#x60;  
+Delete a File.  Example CURL command: &#x60;&#x60;&#x60;bash   curl -X DELETE https://api.lilt.com/v2/files?key&#x3D;API_KEY&amp;id&#x3D;123 &#x60;&#x60;&#x60;  
 
 ### Example
 ```java
@@ -116,8 +116,7 @@ public class Example {
     FilesApi apiInstance = new FilesApi(defaultClient);
     Integer id = 56; // Integer | A unique File identifier.
     try {
-      FileDeleteResponse result = apiInstance.deleteFile(id);
-      System.out.println(result);
+      apiInstance.deleteFile(id);
     } catch (ApiException e) {
       System.err.println("Exception when calling FilesApi#deleteFile");
       System.err.println("Status code: " + e.getCode());
@@ -137,7 +136,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**FileDeleteResponse**](FileDeleteResponse.md)
+null (empty response body)
 
 ### Authorization
 
@@ -146,7 +145,7 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json, application/octet-stream, text/plain
+ - **Accept**: application/octet-stream, text/plain, application/json
 
 ### HTTP response details
 | Status code | Description | Response headers |
@@ -375,11 +374,11 @@ null (empty response body)
 
 <a name="uploadFile"></a>
 # **uploadFile**
-> SourceFile uploadFile(name, body, fileHash, langId, projectId, category, labels)
+> SourceFile uploadFile(name, body, fileHash, langId, projectId, category, labels, jobType)
 
 Upload a File
 
-Upload a File in any of the formats [documented in our knowledge base](https://support.lilt.com/hc/en-us/articles/360020816253-File-Formats). Request parameters should be passed in as query string parameters.  Example CURL command: &#x60;&#x60;&#x60;bash   curl -X POST https://api.lilt.com/v2/files?key&#x3D;API_KEY&amp;name&#x3D;en_US.json \\   --header \&quot;Content-Type: application/octet-stream\&quot; \\   --data-binary @en_US.json &#x60;&#x60;&#x60; Calls to GET /files are used to monitor the language detection results. The API response will be augmented to include detected language and confidence score.  The language detection will complete asynchronously. Prior to completion, the &#x60;detected_lang&#x60; value will be &#x60;zxx&#x60;, the reserved ISO 639-2 code for \&quot;No linguistic content/not applicable\&quot;.  If the language can not be determined, or the detection process fails, the &#x60;detected_lang&#x60; field will return &#x60;und&#x60;, the reserved ISO 639-2 code for undetermined language, and the &#x60;detected_lang_confidence&#x60; score will be &#x60;0&#x60;.  
+Upload a File in any of the formats [documented in our knowledge base](/kb/supported-file-formats). Request parameters should be passed in as query string parameters.  Example CURL command: &#x60;&#x60;&#x60;bash   curl -X POST https://api.lilt.com/v2/files?key&#x3D;API_KEY&amp;name&#x3D;en_US.json \\   --header \&quot;Content-Type: application/octet-stream\&quot; \\   --data-binary @en_US.json &#x60;&#x60;&#x60; Calls to GET /files are used to monitor the language detection results. The API response will be augmented to include detected language and confidence score.  The language detection will complete asynchronously. Prior to completion, the &#x60;detected_lang&#x60; value will be &#x60;zxx&#x60;, the reserved ISO 639-2 code for \&quot;No linguistic content/not applicable\&quot;.  If the language can not be determined, or the detection process fails, the &#x60;detected_lang&#x60; field will return &#x60;und&#x60;, the reserved ISO 639-2 code for undetermined language, and the &#x60;detected_lang_confidence&#x60; score will be &#x60;0&#x60;.  
 
 ### Example
 ```java
@@ -410,8 +409,9 @@ public class Example {
     Integer projectId = 56; // Integer | The project to associate the uploaded file with.
     String category = "category_example"; // String | The category of the file. The options are `REFERENCE`, or `API`. The default is API. Files with the `REFERENCE` category will be displayed as reference material.
     String labels = "labels_example"; // String | Comma-separated list of labels to add to the uploaded document.
+    String jobType = "jobType_example"; // String | Specifies the job type when adding this file to a job.
     try {
-      SourceFile result = apiInstance.uploadFile(name, body, fileHash, langId, projectId, category, labels);
+      SourceFile result = apiInstance.uploadFile(name, body, fileHash, langId, projectId, category, labels, jobType);
       System.out.println(result);
     } catch (ApiException e) {
       System.err.println("Exception when calling FilesApi#uploadFile");
@@ -435,6 +435,7 @@ Name | Type | Description  | Notes
  **projectId** | **Integer**| The project to associate the uploaded file with. | [optional]
  **category** | **String**| The category of the file. The options are &#x60;REFERENCE&#x60;, or &#x60;API&#x60;. The default is API. Files with the &#x60;REFERENCE&#x60; category will be displayed as reference material. | [optional]
  **labels** | **String**| Comma-separated list of labels to add to the uploaded document. | [optional]
+ **jobType** | **String**| Specifies the job type when adding this file to a job. | [optional] [enum: TRANSLATION, PROMPT_RESPONSE]
 
 ### Return type
 
