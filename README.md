@@ -23,7 +23,7 @@ Requests are authenticated via API key, which requires the Business plan.
 
 Requests are authenticated using [HTTP Basic Auth](https://en.wikipedia.org/wiki/Basic_access_authentication). Add your API key as both the `username` and `password`.
 
-**Deprecated: the `key` query parameter.** Passing the API key as `?key=API_KEY` is deprecated and stops working on **December 1, 2026**. Until then such requests are answered normally but carry `Deprecation`, `Sunset` and `Link` response headers; after that date they are rejected with `401 Unauthorized`. Keys in URLs are recorded by proxies, load balancers, browser history and log pipelines, which is why they are being retired. Use HTTP Basic Auth instead; every endpoint accepts it.
+**Deprecated: the `key` query parameter.** Passing the API key as `?key=API_KEY` is deprecated and stops working on **January 5, 2027**. Until then such requests are answered normally but carry `Deprecation`, `Sunset` and `Link` response headers; after that date they are rejected with `401 Unauthorized`. Keys in URLs are recorded by proxies, load balancers, browser history and log pipelines, which is why they are being retired. Use HTTP Basic Auth instead; every endpoint accepts it.
 
 ## Quotas
 
@@ -66,7 +66,7 @@ Add this dependency to your project's POM:
 <dependency>
   <groupId>com.lilt.client</groupId>
   <artifactId>lilt-java</artifactId>
-  <version>4.0.0</version>
+  <version>4.0.1</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -76,7 +76,7 @@ Add this dependency to your project's POM:
 Add this dependency to your project's build file:
 
 ```groovy
-compile "com.lilt.client:lilt-java:4.0.0"
+compile "com.lilt.client:lilt-java:4.0.1"
 ```
 
 ### Others
@@ -89,7 +89,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-* `target/lilt-java-4.0.0.jar`
+* `target/lilt-java-4.0.1.jar`
 * `target/lib/*.jar`
 
 ## Getting Started

@@ -33,7 +33,7 @@ info:
 
 
     **Deprecated: the `key` query parameter.** Passing the API key as
-    `?key=API_KEY` is deprecated and stops working on **December 1, 2026**.
+    `?key=API_KEY` is deprecated and stops working on **January 5, 2027**.
     Until then such requests are answered normally but carry `Deprecation`,
     `Sunset` and `Link` response headers; after that date they are rejected
     with `401 Unauthorized`. Keys in URLs are recorded by proxies, load

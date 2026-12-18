@@ -51,14 +51,14 @@ not the output.
 
 Needs Docker, JDK 11+ and Maven. CI uses JDK 11 (Temurin).
 
-Regenerate (the version keeps the `v` prefix):
+Regenerate (since 4.0.0 the Maven version has no `v` prefix; the git tag keeps it):
 
-    scripts/regenerate.sh spec/openapi-bundled.yaml v3.1.0
+    scripts/regenerate.sh spec/openapi-bundled.yaml 4.1.0
 
 Compute the next version from two specs (`auto` reads `oasdiff`: breaking is major,
 other API change is minor, otherwise patch):
 
-    scripts/next-version.sh old-spec.yaml spec/openapi-bundled.yaml v3.0.2 auto
+    scripts/next-version.sh old-spec.yaml spec/openapi-bundled.yaml 4.0.0 auto
 
 Run the offline tests. Contract tests call a Prism mock built from the snapshot, so
 start Prism first:
