@@ -18,8 +18,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
 spec="$1"
-version="$2"
-if [[ ! "$version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+# Since 4.0.0 the Maven version has no "v" prefix; drop one passed out of habit.
+version="${2#v}"
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "version must look like 1.2.3, got: $version" >&2
   exit 2
 fi
