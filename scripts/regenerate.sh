@@ -2,7 +2,7 @@
 # Regenerate the client in place from an OpenAPI spec.
 #
 # Usage: scripts/regenerate.sh <spec-file> <new-version>
-#   <new-version> is the Maven version with its "v" prefix (for example v3.1.0).
+#   <new-version> is the Maven version, without the "v" prefix since 4.0.0 (for example 4.1.0).
 #
 # Uses the generator version in .openapi-generator/VERSION, through the pinned
 # Docker image, with the options in openapi-generator-config.yaml. Hand-
@@ -19,8 +19,8 @@ cd "$root"
 
 spec="$1"
 version="$2"
-if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "version must look like v1.2.3, got: $version" >&2
+if [[ ! "$version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "version must look like 1.2.3, got: $version" >&2
   exit 2
 fi
 [ -f "$spec" ] || { echo "spec not found: $spec" >&2; exit 2; }
